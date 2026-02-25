@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveReady USA – DMV Test Route App Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --paper: #ede8dc;
+  --dark: #1a1a14;
+  --darker: #0f0f0a;
+  --mid: #3a3830;
+  --muted: #7a7568;
+  --accent: #d4500a;
+  --accent2: #2a7a3a;
+  --accent3: #1a4a8a;
+  --border: rgba(58,56,48,0.18);
+  --road: #2e2e28;
+  --road-line: #e8d84a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--cream);
+  color: var(--dark);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREEN SYSTEM ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── SHARED NAV ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
+  position: sticky; top: 0; z-index: 20;
+}
+
+.logo {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 26px;
+  letter-spacing: 0.08em;
+  color: var(--dark);
+}
+
+.logo span { color: var(--accent); }
+
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid var(--border);
+  color: var(--mid); font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 7px 14px; border-radius: 4px;
+  cursor: pointer; letter-spacing: 0.06em;
+  transition: all 0.18s;
+}
+.back-btn:hover { background: var(--dark); color: var(--cream); border-color: var(--dark); }
+
+/* ══════════════════════════════
+   SCREEN 0 – WELCOME / SIGN IN
+══════════════════════════════ */
+#screen-welcome {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--darker);
+}
+
+.welcome-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 60%, rgba(212,80,10,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 30%, rgba(26,74,138,0.12) 0%, transparent 60%);
+}
+
+/* Road illustration */
+.road-canvas {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 220px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-content {
+  position: relative; z-index: 1;
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 480px;
+}
+
+.welcome-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(212,80,10,0.15);
+  border: 1px solid rgba(212,80,10,0.3);
+  color: #e8804a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 6px 14px;
+  border-radius: 3px; margin-bottom: 28px;
+}
+
+.welcome-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(52px, 9vw, 88px);
+  line-height: 0.95; letter-spacing: 0.04em;
+  color: var(--cream);
+  margin-bottom: 18px;
+}
+
+.welcome-title .line2 { color: var(--accent); }
+
+.welcome-sub {
+  color: #8a8878; font-size: 15px; line-height: 1.7;
+  margin-bottom: 40px;
+}
+
+.welcome-stats {
+  display: flex; justify-content: center; gap: 32px;
+  margin-bottom: 44px;
+}
+
+.stat { text-align: center; }
+
+.stat-num {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 36px; color: var(--cream);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: #5a5a50;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sign-in-btns { display: flex; flex-direction: column; gap: 12px; }
+
+.btn-google, .btn-apple {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 15px 28px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  border: none; transition: all 0.2s; width: 100%;
+}
+
+.btn-google {
+  background: var(--cream); color: var(--dark);
+}
+.btn-google:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+.btn-apple {
+  background: var(--dark); color: var(--cream);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.btn-apple:hover { background: #2a2a20; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+/* ══════════════════════════════
+   SCREEN 1 – STATE PICKER
+══════════════════════════════ */
+#screen-state { background: var(--cream); }
+
+.screen-body { flex: 1; padding: 28px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+.screen-heading {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(36px, 5vw, 52px);
+  letter-spacing: 0.04em; margin-bottom: 6px;
+}
+
+.screen-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+.search-bar {
+  width: 100%; padding: 12px 16px;
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 6px; font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; color: var(--dark);
+  margin-bottom: 20px; outline: none;
+  transition: border-color 0.2s;
+}
+.search-bar:focus { border-color: var(--accent); }
+.search-bar::placeholder { color: var(--muted); }
+
+.states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.state-card {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 12px;
+  text-align: center; cursor: pointer;
+  transition: all 0.18s; position: relative;
+  overflow: hidden;
+}
+
+.state-card:hover {
+  background: var(--dark); color: var(--cream);
+  border-color: var(--dark); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+.state-card:hover .state-centres { color: #7a7a6a; }
+
+.state-icon { font-size: 24px; margin-bottom: 6px; }
+
+.state-name {
+  font-weight: 600; font-size: 12px; letter-spacing: 0.02em;
+  margin-bottom: 3px;
+}
+
+.state-centres {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ══════════════════════════════
+   SCREEN 2 – TEST CENTRE PICKER
+══════════════════════════════ */
+#screen-centre { background: var(--cream); }
+
+.centres-list { display: flex; flex-direction: column; gap: 10px; }
+
+.centre-card {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 8px; padding: 18px 20px;
+  cursor: pointer; transition: all 0.18s;
+}
+
+.centre-card:hover {
+  background: var(--dark); color: var(--cream);
+  border-color: var(--dark);
+}
+.centre-card:hover .centre-addr { color: #6a6a5a; }
+.centre-card:hover .centre-badge { background: rgba(212,80,10,0.2); }
+
+.centre-icon {
+  width: 44px; height: 44px;
+  background: var(--cream); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.centre-info { flex: 1; }
+
+.centre-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+
+.centre-addr {
+  font-size: 12px; color: var(--muted);
+}
+
+.centre-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  background: rgba(212,80,10,0.1);
+  color: var(--accent); padding: 4px 10px;
+  border-radius: 3px; white-space: nowrap;
+}
+
+/* ══════════════════════════════
+   SCREEN 3 – ROUTE PICKER + MAP
+══════════════════════════════ */
+#screen-routes {
+  background: var(--cream);
+  display: none;
+}
+
+#screen-routes.active {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+#screen-routes .top-bar {
+  grid-column: 1 / -1;
+}
+
+.routes-sidebar {
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  background: var(--cream);
+  overflow-y: auto;
+  max-height: calc(100vh - 65px);
+}
+
+.sidebar-head {
+  padding: 20px 20px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 22px; letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.sidebar-sub { font-size: 12px; color: var(--muted); }
+
+.routes-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.route-btn {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 7px; padding: 13px 15px;
+  cursor: pointer; transition: all 0.18s; text-align: left;
+  position: relative; overflow: hidden;
+}
+
+.route-btn::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.route-btn:hover::before,
+.route-btn.active::before { opacity: 1; }
+
+.route-btn:hover,
+.route-btn.active {
+  border-color: rgba(212,80,10,0.3);
+  background: rgba(212,80,10,0.04);
+}
+
+.route-num {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 28px; line-height: 1;
+  color: var(--muted); flex-shrink: 0; width: 32px;
+  transition: color 0.2s;
+}
+
+.route-btn.active .route-num,
+.route-btn:hover .route-num { color: var(--accent); }
+
+.route-info { flex: 1; }
+
+.route-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+
+.route-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.rtag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 0.05em;
+  padding: 2px 7px; border-radius: 3px;
+  background: var(--cream); border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.rtag.left { background: rgba(26,74,138,0.08); border-color: rgba(26,74,138,0.2); color: var(--accent3); }
+.rtag.right { background: rgba(42,122,58,0.08); border-color: rgba(42,122,58,0.2); color: var(--accent2); }
+.rtag.miles { background: rgba(212,80,10,0.08); border-color: rgba(212,80,10,0.2); color: var(--accent); }
+
+.start-nav-btn {
+  margin: 12px; padding: 14px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 6px;
+  font-family: 'Bebas Neue', cursive;
+  font-size: 18px; letter-spacing: 0.08em;
+  cursor: pointer; transition: all 0.2s;
+}
+.start-nav-btn:hover {
+  background: #b83d04;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(212,80,10,0.35);
+}
+
+/* MAP AREA */
+.map-area {
+  position: relative;
+  background: #d4cfc4;
+}
+
+.map-canvas-wrap {
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+#mapCanvas {
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* MAP OVERLAYS */
+.map-compass {
+  position: absolute; top: 16px; right: 16px;
+  width: 48px; height: 48px;
+  background: var(--cream); border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.map-legend {
+  position: absolute; bottom: 16px; left: 16px;
+  background: rgba(245,240,232,0.95);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  backdrop-filter: blur(4px);
+}
+
+.legend-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.legend-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--mid); margin-bottom: 4px;
+}
+
+.legend-line {
+  width: 24px; height: 3px; border-radius: 2px;
+}
+
+.map-info-pill {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  background: var(--dark); color: var(--cream);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.06em;
+  padding: 8px 18px; border-radius: 20px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* ══════════════════════════════
+   SCREEN 4 – NAVIGATION
+══════════════════════════════ */
+#screen-nav {
+  background: var(--darker);
+  display: none;
+  position: relative;
+}
+
+#screen-nav.active {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+.nav-header {
+  background: var(--dark);
+  padding: 14px 20px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  position: relative; z-index: 10;
+}
+
+.nav-center-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 18px; letter-spacing: 0.06em;
+  color: var(--cream);
+}
+
+.nav-route-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+  background: rgba(212,80,10,0.15);
+  padding: 4px 10px; border-radius: 3px;
+  letter-spacing: 0.06em;
+}
+
+.end-nav-btn {
+  background: rgba(212,80,10,0.2); border: 1px solid rgba(212,80,10,0.3);
+  color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 7px 14px; border-radius: 4px;
+  cursor: pointer; letter-spacing: 0.06em; transition: all 0.2s;
+}
+.end-nav-btn:hover { background: var(--accent); color: #fff; }
+
+/* TURN INSTRUCTION BOX */
+.turn-box {
+  background: var(--accent);
+  padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px;
+  position: relative; z-index: 5;
+}
+
+.turn-arrow {
+  font-size: 42px; line-height: 1;
+  transition: transform 0.3s cubic-bezier(0.34,1.4,0.64,1);
+}
+
+.turn-text { flex: 1; }
+
+.turn-action {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 28px; letter-spacing: 0.04em;
+  color: #fff; line-height: 1;
+}
+
+.turn-street {
+  font-size: 14px; color: rgba(255,255,255,0.8);
+  margin-top: 2px;
+}
+
+.turn-dist {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 36px; color: #fff; letter-spacing: 0.04em;
+  text-align: right; line-height: 1;
+}
+
+.turn-dist-unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: rgba(255,255,255,0.7);
+  text-align: right; letter-spacing: 0.06em;
+}
+
+/* NAV MAP */
+.nav-map-area {
+  position: relative; overflow: hidden;
+  background: #1e1e18;
+}
+
+#navCanvas {
+  width: 100%; height: 100%; display: block;
+}
+
+/* BOTTOM STRIP */
+.nav-bottom {
+  background: var(--dark);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 16px 24px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+}
+
+.nav-stat { text-align: center; }
+
+.nav-stat-val {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 26px; color: var(--cream); line-height: 1;
+}
+
+.nav-stat-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: #5a5a50;
+  letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px;
+}
+
+/* PROGRESS BAR */
+.nav-progress {
+  background: rgba(255,255,255,0.06);
+  height: 3px;
+  position: relative;
+}
+
+.nav-progress-fill {
+  height: 100%; background: var(--accent);
+  transition: width 0.5s ease;
+}
+
+/* ── ROAD ANIMATION ── */
+@keyframes roadScroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(60px); }
+}
+
+/* ── STAGGER FADE IN ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.fade-up:nth-child(1) { animation-delay: 0.05s; }
+.fade-up:nth-child(2) { animation-delay: 0.10s; }
+.fade-up:nth-child(3) { animation-delay: 0.15s; }
+.fade-up:nth-child(4) { animation-delay: 0.20s; }
+.fade-up:nth-child(5) { animation-delay: 0.25s; }
+.fade-up:nth-child(6) { animation-delay: 0.30s; }
+.fade-up:nth-child(7) { animation-delay: 0.35s; }
+.fade-up:nth-child(8) { animation-delay: 0.40s; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════
+     SCREEN 0: WELCOME
+══════════════════════ -->
+<section id="screen-welcome" class="screen active">
+  <div class="welcome-bg"></div>
+
+  <canvas id="roadCanvas" style="position:absolute;bottom:0;left:0;right:0;width:100%;height:220px;pointer-events:none;"></canvas>
+
+  <div class="welcome-content">
+    <div class="welcome-badge">🚗 DEMO · INTERACTIVE PROTOTYPE</div>
+    <h1 class="welcome-title">
+      DRIVE<br>
+      <span class="line2">READY</span><br>
+      USA
+    </h1>
+    <p class="welcome-sub">Fixed DMV test routes for all 50 states. 8 highways-free routes per test centre. Pass your driving test with confidence.</p>
+
+    <div class="welcome-stats">
+      <div class="stat">
+        <div class="stat-num">50</div>
+        <div class="stat-label">States</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2,600</div>
+        <div class="stat-label">DMV Centres</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20,800</div>
+        <div class="stat-label">Test Routes</div>
+      </div>
+    </div>
+
+    <div class="sign-in-btns">
+      <button class="btn-google" onclick="showScreen('screen-state')">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <button class="btn-apple" onclick="showScreen('screen-state')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09z"/></svg>
+        Continue with Apple
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════
+     SCREEN 1: STATE PICKER
+══════════════════════ -->
+<section id="screen-state" class="screen">
+  <div class="top-bar">
+    <div class="logo">Drive<span>Ready</span></div>
+    <button class="back-btn" onclick="showScreen('screen-welcome')">← BACK</button>
+  </div>
+  <div class="screen-body">
+    <h2 class="screen-heading">SELECT YOUR STATE</h2>
+    <p class="screen-sub">Choose your state to browse DMV test centres and routes.</p>
+    <input class="search-bar" type="text" placeholder="Search states..." id="stateSearch" oninput="filterStates(this.value)">
+    <div class="states-grid" id="statesGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════
+     SCREEN 2: TEST CENTRE
+══════════════════════ -->
+<section id="screen-centre" class="screen">
+  <div class="top-bar">
+    <div class="logo">Drive<span>Ready</span></div>
+    <button class="back-btn" onclick="showScreen('screen-state')">← STATES</button>
+  </div>
+  <div class="screen-body">
+    <h2 class="screen-heading" id="centreHeading">TEST CENTRES</h2>
+    <p class="screen-sub" id="centreSub"></p>
+    <div class="centres-list" id="centresList"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════
+     SCREEN 3: ROUTES + MAP
+══════════════════════ -->
+<section id="screen-routes" class="screen">
+  <div class="top-bar">
+    <div class="logo">Drive<span>Ready</span></div>
+    <button class="back-btn" onclick="showScreen('screen-centre')">← CENTRES</button>
+  </div>
+
+  <div class="routes-sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title" id="sidebarTitle">ROUTES</div>
+      <div class="sidebar-sub" id="sidebarSub">Select a route to preview on the map</div>
+    </div>
+    <div class="routes-list" id="routesList"></div>
+    <button class="start-nav-btn" onclick="startNavigation()">▶ START NAVIGATION</button>
+  </div>
+
+  <div class="map-area">
+    <div class="map-canvas-wrap">
+      <canvas id="mapCanvas"></canvas>
+      <div class="map-compass">🧭</div>
+      <div class="map-info-pill" id="mapInfoPill">Select a route to preview</div>
+      <div class="map-legend">
+        <div class="legend-title">MAP LEGEND</div>
+        <div class="legend-row"><div class="legend-line" style="background:#1a4a8a"></div>Selected Route</div>
+        <div class="legend-row"><div class="legend-line" style="background:#d4500a;opacity:0.3"></div>Other Routes</div>
+        <div class="legend-row"><div class="legend-line" style="background:#2a7a3a;height:2px;border-radius:0;border-top:2px dashed #2a7a3a;background:none"></div>No Highways</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════
+     SCREEN 4: NAVIGATION
+══════════════════════ -->
+<section id="screen-nav" class="screen">
+  <div class="nav-header">
+    <div>
+      <div class="nav-center-name" id="navCentreName">TEST CENTRE</div>
+      <div class="nav-route-badge" id="navRouteBadge">ROUTE 1</div>
+    </div>
+    <button class="end-nav-btn" onclick="showScreen('screen-routes')">■ END ROUTE</button>
+  </div>
+
+  <div class="nav-progress"><div class="nav-progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="turn-box">
+    <div class="turn-arrow" id="turnArrow">↰</div>
+    <div class="turn-text">
+      <div class="turn-action" id="turnAction">TURN LEFT</div>
+      <div class="turn-street" id="turnStreet">onto Oak Street</div>
+    </div>
+    <div>
+      <div class="turn-dist" id="turnDist">0.3</div>
+      <div class="turn-dist-unit">MILES</div>
+    </div>
+  </div>
+
+  <div class="nav-map-area">
+    <canvas id="navCanvas"></canvas>
+  </div>
+
+  <div class="nav-bottom">
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="navRemaining">4.0</div>
+      <div class="nav-stat-lbl">Miles Left</div>
+    </div>
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="navEta">12</div>
+      <div class="nav-stat-lbl">Min Remaining</div>
+    </div>
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="navTurns">14</div>
+      <div class="nav-stat-lbl">Turns Left</div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+
+const STATES = [
+  { name: "California", abbr: "CA", centres: 142, icon: "🌴" },
+  { name: "Texas", abbr: "TX", centres: 181, icon: "⭐" },
+  { name: "New York", abbr: "NY", centres: 89, icon: "🗽" },
+  { name: "Florida", abbr: "FL", centres: 124, icon: "☀️" },
+  { name: "Illinois", abbr: "IL", centres: 67, icon: "🌆" },
+  { name: "Pennsylvania", abbr: "PA", centres: 71, icon: "🔔" },
+  { name: "Ohio", abbr: "OH", centres: 88, icon: "⚡" },
+  { name: "Georgia", abbr: "GA", centres: 79, icon: "🍑" },
+  { name: "North Carolina", abbr: "NC", centres: 100, icon: "🌲" },
+  { name: "Michigan", abbr: "MI", centres: 83, icon: "🚗" },
+  { name: "New Jersey", abbr: "NJ", centres: 48, icon: "🏙️" },
+  { name: "Virginia", abbr: "VA", centres: 91, icon: "🏛️" },
+  { name: "Washington", abbr: "WA", centres: 62, icon: "🌿" },
+  { name: "Arizona", abbr: "AZ", centres: 55, icon: "🌵" },
+  { name: "Colorado", abbr: "CO", centres: 44, icon: "⛰️" },
+  { name: "Massachusetts", abbr: "MA", centres: 35, icon: "🦞" },
+  { name: "Nevada", abbr: "NV", centres: 21, icon: "🎰" },
+  { name: "Oregon", abbr: "OR", centres: 36, icon: "🌲" },
+  { name: "Utah", abbr: "UT", centres: 29, icon: "🏜️" },
+  { name: "Connecticut", abbr: "CT", centres: 24, icon: "⚓" },
+];
+
+const CENTRES_BY_STATE = {
+  "California": [
+    { name: "Culver City DMV", addr: "3400 Winona Blvd", lat: 34.003, lng: -118.382 },
+    { name: "Santa Monica DMV", addr: "2235 Colorado Ave", lat: 34.024, lng: -118.493 },
+    { name: "Van Nuys DMV", addr: "14920 Vanowen St", lat: 34.188, lng: -118.451 },
+    { name: "Hollywood DMV", addr: "803 N Cole Ave", lat: 34.092, lng: -118.325 },
+  ],
+  "Texas": [
+    { name: "Austin – N Lamar", addr: "5701 N Lamar Blvd", lat: 30.327, lng: -97.740 },
+    { name: "Houston – Southwest", addr: "9001 Southwest Fwy", lat: 29.703, lng: -95.491 },
+    { name: "Dallas – Garland", addr: "4445 Saturn Rd", lat: 32.882, lng: -96.618 },
+  ],
+  "New York": [
+    { name: "Brooklyn – Coney Island", addr: "2875 W 8th St", lat: 40.576, lng: -73.979 },
+    { name: "Queens – Jamaica", addr: "168-35 Jamaica Ave", lat: 40.695, lng: -73.806 },
+    { name: "Bronx – Fordham", addr: "1350 Commerce Ave", lat: 40.855, lng: -73.879 },
+  ],
+  "default": [
+    { name: "Main Street DMV", addr: "100 Main St", lat: 39.5, lng: -98.35 },
+    { name: "Central DMV Office", addr: "250 State Ave", lat: 39.55, lng: -98.4 },
+    { name: "Westside DMV", addr: "450 West Blvd", lat: 39.48, lng: -98.42 },
+  ]
+};
+
+const ROUTE_TEMPLATES = [
+  { name: "North Loop", dir: "N", leftTurns: 7, rightTurns: 6, miles: 4.1, streets: ["Maple Ave","Oak St","Elm Dr","Pine Blvd","Cedar Ln"] },
+  { name: "South Circuit", dir: "S", leftTurns: 8, rightTurns: 5, miles: 3.9, streets: ["Sunset Blvd","Park Dr","Lake Rd","Hill Ave","Valley St"] },
+  { name: "East Spiral", dir: "E", leftTurns: 6, rightTurns: 8, miles: 4.0, streets: ["Grove St","River Rd","Church Ave","School St","Mill Rd"] },
+  { name: "West Tour", dir: "W", leftTurns: 9, rightTurns: 5, miles: 4.2, streets: ["Harbor Dr","Beach Rd","Cliff Ave","Shore Blvd","Coast St"] },
+  { name: "NE Residential", dir: "NE", leftTurns: 7, rightTurns: 7, miles: 3.8, streets: ["Birch Ln","Willow Dr","Ash St","Chestnut Ave","Walnut Rd"] },
+  { name: "SW Suburban", dir: "SW", leftTurns: 8, rightTurns: 6, miles: 4.1, streets: ["Spring St","Summer Ave","Autumn Dr","Winter Blvd","Harvest Ln"] },
+  { name: "NW District", dir: "NW", leftTurns: 6, rightTurns: 9, miles: 4.0, streets: ["First St","Second Ave","Third Dr","Fourth Blvd","Fifth Ln"] },
+  { name: "SE Backroads", dir: "SE", leftTurns: 9, rightTurns: 6, miles: 3.9, streets: ["Market St","Commerce Ave","Trade Rd","Exchange Dr","Merchant Ln"] },
+];
+
+const TURN_INSTRUCTIONS = [
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.3 },
+  { arrow: "↱", action: "TURN RIGHT", dist_start: 0.2 },
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.4 },
+  { arrow: "↑", action: "CONTINUE STRAIGHT", dist_start: 0.5 },
+  { arrow: "↱", action: "TURN RIGHT", dist_start: 0.15 },
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.3 },
+  { arrow: "↱", action: "TURN RIGHT", dist_start: 0.25 },
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.35 },
+  { arrow: "↱", action: "TURN RIGHT", dist_start: 0.2 },
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.4 },
+  { arrow: "↑", action: "BEAR SLIGHTLY LEFT", dist_start: 0.6 },
+  { arrow: "↰", action: "TURN LEFT", dist_start: 0.25 },
+  { arrow: "↱", action: "TURN RIGHT", dist_start: 0.3 },
+  { arrow: "↰", action: "TURN LEFT — RETURN", dist_start: 0.2 },
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+
+let currentState = null;
+let currentCentre = null;
+let selectedRoute = 0;
+let navStep = 0;
+let navTimer = null;
+let navProgress = 0;
+
+// ── SCREEN ROUTER ─────────────────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── WELCOME ROAD ANIMATION ────────────────────────────────────
+
+function drawRoad() {
+  const canvas = document.getElementById('roadCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = 220;
+
+  ctx.fillStyle = '#1a1a14';
+  ctx.fillRect(0, 80, canvas.width, 140);
+
+  // lane lines
+  ctx.setLineDash([40, 30]);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#e8d84a';
+  ctx.beginPath();
+  ctx.moveTo(0, 150); ctx.lineTo(canvas.width, 150);
+  ctx.stroke();
+
+  // kerb
+  ctx.setLineDash([]);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#3a3830';
+  ctx.beginPath();
+  ctx.moveTo(0, 80); ctx.lineTo(canvas.width, 80);
+  ctx.stroke();
+
+  // grass
+  ctx.fillStyle = '#2a3020';
+  ctx.fillRect(0, 0, canvas.width, 80);
+
+  // car (simple)
+  const cx = canvas.width * 0.45;
+  ctx.fillStyle = '#d4500a';
+  ctx.beginPath();
+  ctx.roundRect(cx - 18, 100, 36, 22, 4);
+  ctx.fill();
+  ctx.fillStyle = '#0f0f0a';
+  ctx.beginPath();
+  ctx.roundRect(cx - 8, 104, 16, 10, 3);
+  ctx.fill();
+}
+
+drawRoad();
+window.addEventListener('resize', drawRoad);
+
+// ── STATE GRID ────────────────────────────────────────────────
+
+function renderStates(list) {
+  const grid = document.getElementById('statesGrid');
+  grid.innerHTML = '';
+  list.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'state-card fade-up';
+    div.style.animationDelay = (i * 0.03) + 's';
+    div.innerHTML = `
+      <div class="state-icon">${s.icon}</div>
+      <div class="state-name">${s.name}</div>
+      <div class="state-centres">${s.centres} CENTRES</div>
+    `;
+    div.onclick = () => selectState(s);
+    grid.appendChild(div);
+  });
+}
+
+function filterStates(q) {
+  const filtered = STATES.filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
+  renderStates(filtered);
+}
+
+renderStates(STATES);
+
+// ── SELECT STATE ──────────────────────────────────────────────
+
+function selectState(state) {
+  currentState = state;
+  document.getElementById('centreHeading').textContent = state.name.toUpperCase() + ' — DMV CENTRES';
+  document.getElementById('centreSub').textContent = `${state.centres} test centres • Select one to view routes`;
+
+  const centres = CENTRES_BY_STATE[state.name] || CENTRES_BY_STATE['default'];
+  const list = document.getElementById('centresList');
+  list.innerHTML = '';
+
+  centres.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'centre-card fade-up';
+    div.style.animationDelay = (i * 0.08) + 's';
+    div.innerHTML = `
+      <div class="centre-icon">🏢</div>
+      <div class="centre-info">
+        <div class="centre-name">${c.name}</div>
+        <div class="centre-addr">${c.addr}</div>
+      </div>
+      <div class="centre-badge">8 ROUTES</div>
+    `;
+    div.onclick = () => selectCentre(c);
+    list.appendChild(div);
+  });
+
+  showScreen('screen-centre');
+}
+
+// ── SELECT CENTRE ─────────────────────────────────────────────
+
+function selectCentre(centre) {
+  currentCentre = centre;
+  document.getElementById('sidebarTitle').textContent = centre.name.toUpperCase();
+  document.getElementById('sidebarSub').textContent = `8 fixed routes • No highways • 4 miles each`;
+
+  const list = document.getElementById('routesList');
+  list.innerHTML = '';
+
+  ROUTE_TEMPLATES.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'route-btn fade-up' + (i === 0 ? ' active' : '');
+    div.id = 'routeBtn' + i;
+    div.style.animationDelay = (i * 0.04) + 's';
+    div.innerHTML = `
+      <div class="route-num">${i + 1}</div>
+      <div class="route-info">
+        <div class="route-name">${r.name}</div>
+        <div class="route-tags">
+          <span class="rtag miles">⟳ ${r.miles}mi</span>
+          <span class="rtag left">← ${r.leftTurns}L</span>
+          <span class="rtag right">→ ${r.rightTurns}R</span>
+        </div>
+      </div>
+    `;
+    div.onclick = () => selectRoute(i);
+    list.appendChild(div);
+  });
+
+  showScreen('screen-routes');
+  setTimeout(() => { resizeMapCanvas(); selectRoute(0); }, 100);
+}
+
+// ── ROUTE SELECTION + MAP ─────────────────────────────────────
+
+function selectRoute(idx) {
+  selectedRoute = idx;
+  document.querySelectorAll('.route-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+
+  const r = ROUTE_TEMPLATES[idx];
+  document.getElementById('mapInfoPill').textContent =
+    `Route ${idx + 1}: ${r.name} · ${r.miles}mi · ${r.leftTurns + r.rightTurns} turns · No highways`;
+
+  drawRouteMap(idx);
+}
+
+function resizeMapCanvas() {
+  const canvas = document.getElementById('mapCanvas');
+  const area = canvas.parentElement;
+  canvas.width = area.clientWidth;
+  canvas.height = area.clientHeight;
+  if (selectedRoute !== null) drawRouteMap(selectedRoute);
+}
+
+window.addEventListener('resize', resizeMapCanvas);
+
+// Generate deterministic route shape from index + seed
+function generateRoutePoints(idx, cx, cy, scale) {
+  const seeds = [
+    [[0,0],[0.3,-0.8],[0.9,-0.7],[1.1,-0.2],[0.8,0.4],[0.3,0.6],[0,0]],
+    [[0,0],[-0.4,-0.7],[0.1,-1.0],[0.7,-0.8],[0.9,-0.1],[0.5,0.5],[0,0]],
+    [[0,0],[0.8,-0.5],[1.0,0.2],[0.6,0.9],[-0.1,0.8],[-0.4,0.2],[0,0]],
+    [[0,0],[-0.8,-0.3],[-0.9,0.4],[-0.4,0.9],[0.3,0.8],[0.5,0.2],[0,0]],
+    [[0,0],[0.5,-0.9],[1.0,-0.4],[0.9,0.5],[0.2,0.8],[-0.3,0.3],[0,0]],
+    [[0,0],[-0.3,-0.8],[-0.8,-0.5],[-1.0,0.2],[-0.5,0.8],[0.2,0.5],[0,0]],
+    [[0,0],[-0.6,-0.7],[0,-1.0],[0.7,-0.6],[0.8,0.2],[0.2,0.7],[0,0]],
+    [[0,0],[0.4,0.8],[1.0,0.5],[0.9,-0.3],[0.3,-0.8],[-0.3,-0.2],[0,0]],
+  ];
+
+  const shape = seeds[idx % seeds.length];
+  return shape.map(([dx, dy]) => ({
+    x: cx + dx * scale,
+    y: cy + dy * scale
+  }));
+}
+
+function drawRouteMap(activeIdx) {
+  const canvas = document.getElementById('mapCanvas');
+  if (!canvas.width) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background: map-like
+  ctx.fillStyle = '#d4cfc4';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid (city blocks)
+  ctx.strokeStyle = 'rgba(180,172,158,0.6)';
+  ctx.lineWidth = 1;
+  const gapX = W / 10, gapY = H / 8;
+  for (let x = 0; x <= W; x += gapX) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += gapY) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Block fills
+  ctx.fillStyle = 'rgba(200,195,184,0.5)';
+  for (let xi = 0; xi < 9; xi++) {
+    for (let yi = 0; yi < 7; yi++) {
+      if ((xi + yi) % 3 !== 0) continue;
+      ctx.fillRect(xi * gapX + 2, yi * gapY + 2, gapX - 4, gapY - 4);
+    }
+  }
+
+  const cx = W * 0.48, cy = H * 0.52;
+  const scale = Math.min(W, H) * 0.32;
+
+  // Draw all routes (faint)
+  ROUTE_TEMPLATES.forEach((_, i) => {
+    if (i === activeIdx) return;
+    const pts = generateRoutePoints(i, cx, cy, scale * 0.85);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = 'rgba(212,80,10,0.15)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Draw active route
+  const pts = generateRoutePoints(activeIdx, cx, cy, scale);
+  const route = ROUTE_TEMPLATES[activeIdx];
+
+  // Shadow
+  ctx.shadowColor = 'rgba(26,74,138,0.3)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = '#1a4a8a';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Direction arrows along route
+  for (let i = 0; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i+1].x) / 2;
+    const my = (pts[i].y + pts[i+1].y) / 2;
+    const angle = Math.atan2(pts[i+1].y - pts[i].y, pts[i+1].x - pts[i].x);
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(angle);
+    ctx.fillStyle = 'rgba(26,74,138,0.6)';
+    ctx.beginPath();
+    ctx.moveTo(8, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // Turn markers
+  pts.slice(1, -1).forEach((p, i) => {
+    const isLeft = i % 2 === 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = isLeft ? '#1a4a8a' : '#2a7a3a';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isLeft ? 'L' : 'R', p.x, p.y);
+  });
+
+  // Start/end marker
+  ctx.beginPath();
+  ctx.arc(pts[0].x, pts[0].y, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#d4500a';
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('S', pts[0].x, pts[0].y);
+
+  // Labels
+  ctx.font = '10px JetBrains Mono';
+  ctx.fillStyle = 'rgba(58,56,48,0.5)';
+  ctx.textAlign = 'center';
+  pts.slice(1, -1).forEach((p, i) => {
+    const street = route.streets[i % route.streets.length];
+    ctx.fillText(street, p.x, p.y + 16);
+  });
+}
+
+// ── NAVIGATION SCREEN ─────────────────────────────────────────
+
+function startNavigation() {
+  if (!currentCentre) return;
+
+  const route = ROUTE_TEMPLATES[selectedRoute];
+  document.getElementById('navCentreName').textContent = currentCentre.name.toUpperCase();
+  document.getElementById('navRouteBadge').textContent = `ROUTE ${selectedRoute + 1} · ${route.name.toUpperCase()}`;
+  document.getElementById('navRemaining').textContent = route.miles.toFixed(1);
+  document.getElementById('navTurns').textContent = route.leftTurns + route.rightTurns;
+  document.getElementById('navEta').textContent = Math.round(route.miles / 0.35);
+
+  navStep = 0;
+  navProgress = 0;
+  clearInterval(navTimer);
+
+  showScreen('screen-nav');
+  setTimeout(() => {
+    resizeNavCanvas();
+    updateNavStep(0);
+    runNavSimulation();
+  }, 100);
+}
+
+function updateNavStep(step) {
+  if (step >= TURN_INSTRUCTIONS.length) step = TURN_INSTRUCTIONS.length - 1;
+  const inst = TURN_INSTRUCTIONS[step];
+  const route = ROUTE_TEMPLATES[selectedRoute];
+  const street = route.streets[step % route.streets.length];
+
+  document.getElementById('turnArrow').textContent = inst.arrow;
+  document.getElementById('turnAction').textContent = inst.action;
+  document.getElementById('turnStreet').textContent = 'onto ' + street;
+  document.getElementById('turnDist').textContent = inst.dist_start.toFixed(1);
+
+  // animate arrow bounce
+  const arrowEl = document.getElementById('turnArrow');
+  arrowEl.style.transform = 'scale(1.3)';
+  setTimeout(() => arrowEl.style.transform = 'scale(1)', 200);
+}
+
+function runNavSimulation() {
+  clearInterval(navTimer);
+  navTimer = setInterval(() => {
+    navProgress += 1.8;
+    if (navProgress > 100) navProgress = 100;
+
+    document.getElementById('progressFill').style.width = navProgress + '%';
+
+    const route = ROUTE_TEMPLATES[selectedRoute];
+    const remaining = Math.max(0, route.miles * (1 - navProgress / 100));
+    const turnsLeft = Math.max(0, Math.round((route.leftTurns + route.rightTurns) * (1 - navProgress / 100)));
+    const etaLeft = Math.max(0, Math.round(remaining / 0.35));
+
+    document.getElementById('navRemaining').textContent = remaining.toFixed(1);
+    document.getElementById('navEta').textContent = etaLeft;
+    document.getElementById('navTurns').textContent = turnsLeft;
+
+    const stepAt = Math.floor((navProgress / 100) * TURN_INSTRUCTIONS.length);
+    if (stepAt !== navStep) {
+      navStep = stepAt;
+      updateNavStep(navStep);
+    }
+
+    drawNavMap(navProgress / 100);
+
+    if (navProgress >= 100) {
+      clearInterval(navTimer);
+      document.getElementById('turnArrow').textContent = '🏁';
+      document.getElementById('turnAction').textContent = 'ROUTE COMPLETE';
+      document.getElementById('turnStreet').textContent = 'Return to start point';
+    }
+  }, 200);
+}
+
+function resizeNavCanvas() {
+  const canvas = document.getElementById('navCanvas');
+  const area = canvas.parentElement;
+  canvas.width = area.clientWidth;
+  canvas.height = area.clientHeight;
+}
+
+function drawNavMap(progress) {
+  const canvas = document.getElementById('navCanvas');
+  if (!canvas.width) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Dark night map
+  ctx.fillStyle = '#1e1e18';
+  ctx.fillRect(0, 0, W, H);
+
+  // Road grid (night)
+  ctx.strokeStyle = 'rgba(60,58,48,0.8)';
+  ctx.lineWidth = 12;
+  const gapX = W / 5, gapY = H / 4;
+  for (let x = 0; x <= W; x += gapX) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += gapY) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Road lane lines
+  ctx.strokeStyle = 'rgba(232,216,74,0.3)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([20, 20]);
+  for (let x = gapX * 0.5; x <= W; x += gapX) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  const cx = W * 0.5, cy = H * 0.6;
+  const scale = Math.min(W, H) * 0.35;
+  const pts = generateRoutePoints(selectedRoute, cx, cy, scale);
+
+  // Completed path
+  const totalPts = pts.length;
+  const atPt = progress * (totalPts - 1);
+  const wholePt = Math.floor(atPt);
+  const frac = atPt - wholePt;
+
+  // Draw traversed route
+  if (wholePt >= 1) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i <= wholePt && i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    if (wholePt < pts.length - 1) {
+      ctx.lineTo(
+        pts[wholePt].x + (pts[wholePt+1].x - pts[wholePt].x) * frac,
+        pts[wholePt].y + (pts[wholePt+1].y - pts[wholePt].y) * frac
+      );
+    }
+    ctx.strokeStyle = 'rgba(0,200,120,0.7)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+
+  // Future route
+  ctx.beginPath();
+  const startFuture = Math.min(wholePt, pts.length - 1);
+  ctx.moveTo(pts[startFuture].x, pts[startFuture].y);
+  for (let i = startFuture + 1; i < pts.length; i++) {
+    ctx.lineTo(pts[i].x, pts[i].y);
+  }
+  ctx.strokeStyle = 'rgba(212,80,10,0.5)';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([8, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Current position (car dot)
+  let carX, carY;
+  if (wholePt < pts.length - 1) {
+    carX = pts[wholePt].x + (pts[wholePt+1].x - pts[wholePt].x) * frac;
+    carY = pts[wholePt].y + (pts[wholePt+1].y - pts[wholePt].y) * frac;
+  } else {
+    carX = pts[pts.length - 1].x;
+    carY = pts[pts.length - 1].y;
+  }
+
+  // Pulsing ring
+  ctx.beginPath();
+  ctx.arc(carX, carY, 16, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212,80,10,0.25)';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(carX, carY, 10, 0, Math.PI * 2);
+  ctx.fillStyle = '#d4500a';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(carX, carY, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+
+  // Heading label
+  ctx.fillStyle = 'rgba(245,240,232,0.3)';
+  ctx.font = '10px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${ROUTE_TEMPLATES[selectedRoute].dir} — ${ROUTE_TEMPLATES[selectedRoute].name}`, W / 2, 20);
+}
+</script>
+</body>
+</html>
